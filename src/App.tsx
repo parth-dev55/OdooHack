@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTheme } from './components/ThemeProvider';
 import { 
   Truck, 
   Users, 
@@ -13,19 +14,28 @@ import {
   ShieldAlert,
   User as UserIcon,
   RefreshCw,
-  Cpu
+  Cpu,
+  FileText,
+  Search,
+  Settings,
+  UserCircle,
+  Sun,
+  Moon,
+  Monitor
 } from 'lucide-react';
 
-import { User, Vehicle, Driver, Trip, MaintenanceLog, ExpenseLog, TripStatus, UserRole } from './types';
+import { User, Vehicle, Driver, Trip, MaintenanceLog, ExpenseLog, TripStatus, UserRole, VehicleDocument } from './types';
 import { 
   INITIAL_VEHICLES, 
   INITIAL_DRIVERS, 
   INITIAL_TRIPS, 
   INITIAL_MAINTENANCE, 
-  INITIAL_EXPENSES 
+  INITIAL_EXPENSES,
+  INITIAL_DOCUMENTS
 } from './initialData';
 
 // Views
+import LandingPage from './components/LandingPage';
 import LoginForm from './components/LoginForm';
 import DashboardView from './components/DashboardView';
 import VehiclesView from './components/VehiclesView';
@@ -34,17 +44,41 @@ import TripsView from './components/TripsView';
 import MaintenanceView from './components/MaintenanceView';
 import ExpensesView from './components/ExpensesView';
 import ReportsView from './components/ReportsView';
+import DocumentsView from './components/DocumentsView';
+import ProfileView from './components/ProfileView';
+import SettingsView from './components/SettingsView';
 
 export default function App() {
+  const { theme, setTheme } = useTheme();
+
   // Authentication State
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
     const saved = localStorage.getItem('transitops_user');
     return saved ? JSON.parse(saved) : null;
   });
 
+  // Routing state for unauthenticated users
+  const [unauthRoute, setUnauthRoute] = useState<string>(window.location.pathname === '/login' ? '/login' : '/');
+
+  useEffect(() => {
+    const handlePopState = () => {
+      if (!currentUser) {
+        setUnauthRoute(window.location.pathname === '/login' ? '/login' : '/');
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [currentUser]);
+
+  const navigateTo = (path: string) => {
+    window.history.pushState({}, '', path);
+    setUnauthRoute(path);
+  };
+
   // Navigation state
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [globalSearchTerm, setGlobalSearchTerm] = useState('');
 
   // Core Database States
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -52,6 +86,7 @@ export default function App() {
   const [trips, setTrips] = useState<Trip[]>([]);
   const [maintenanceLogs, setMaintenanceLogs] = useState<MaintenanceLog[]>([]);
   const [expenseLogs, setExpenseLogs] = useState<ExpenseLog[]>([]);
+  const [documents, setDocuments] = useState<VehicleDocument[]>([]);
 
   // Load and seed initial database
   useEffect(() => {
@@ -60,6 +95,7 @@ export default function App() {
     const localTrips = localStorage.getItem('transitops_trips');
     const localMaint = localStorage.getItem('transitops_maintenance');
     const localExpenses = localStorage.getItem('transitops_expenses');
+    const localDocuments = localStorage.getItem('transitops_documents');
 
     if (localVehicles) setVehicles(JSON.parse(localVehicles));
     else {
@@ -90,6 +126,12 @@ export default function App() {
       setExpenseLogs(INITIAL_EXPENSES);
       localStorage.setItem('transitops_expenses', JSON.stringify(INITIAL_EXPENSES));
     }
+
+    if (localDocuments) setDocuments(JSON.parse(localDocuments));
+    else {
+      setDocuments(INITIAL_DOCUMENTS);
+      localStorage.setItem('transitops_documents', JSON.stringify(INITIAL_DOCUMENTS));
+    }
   }, []);
 
   // Helper State Savers
@@ -116,6 +158,11 @@ export default function App() {
   const saveExpenses = (newExpenses: ExpenseLog[]) => {
     setExpenseLogs(newExpenses);
     localStorage.setItem('transitops_expenses', JSON.stringify(newExpenses));
+  };
+
+  const saveDocuments = (newDocuments: VehicleDocument[]) => {
+    setDocuments(newDocuments);
+    localStorage.setItem('transitops_documents', JSON.stringify(newDocuments));
   };
 
   // Auth Handlers
@@ -145,18 +192,21 @@ export default function App() {
       localStorage.removeItem('transitops_trips');
       localStorage.removeItem('transitops_maintenance');
       localStorage.removeItem('transitops_expenses');
+      localStorage.removeItem('transitops_documents');
       
       setVehicles(INITIAL_VEHICLES);
       setDrivers(INITIAL_DRIVERS);
       setTrips(INITIAL_TRIPS);
       setMaintenanceLogs(INITIAL_MAINTENANCE);
       setExpenseLogs(INITIAL_EXPENSES);
+      setDocuments(INITIAL_DOCUMENTS);
 
       localStorage.setItem('transitops_vehicles', JSON.stringify(INITIAL_VEHICLES));
       localStorage.setItem('transitops_drivers', JSON.stringify(INITIAL_DRIVERS));
       localStorage.setItem('transitops_trips', JSON.stringify(INITIAL_TRIPS));
       localStorage.setItem('transitops_maintenance', JSON.stringify(INITIAL_MAINTENANCE));
       localStorage.setItem('transitops_expenses', JSON.stringify(INITIAL_EXPENSES));
+      localStorage.setItem('transitops_documents', JSON.stringify(INITIAL_DOCUMENTS));
     }
   };
 
@@ -322,18 +372,32 @@ export default function App() {
 
   // Render Login if unauthenticated
   if (!currentUser) {
-    return <LoginForm onLogin={handleLogin} />;
+    if (unauthRoute === '/login') {
+      return (
+        <LoginForm 
+          onLogin={(user) => {
+            handleLogin(user);
+            navigateTo('/'); // Return to root after login so next load is correct
+          }} 
+          onBack={() => navigateTo('/')} 
+        />
+      );
+    }
+    return <LandingPage onNavigateToLogin={() => navigateTo('/login')} />;
   }
 
   // Tabs layout navigation helpers
   const tabs = [
-    { id: 'dashboard', name: 'Dashboard', icon: LayoutDashboard, roles: ['Admin', 'Dispatcher', 'Operator'] },
-    { id: 'vehicles', name: 'Vehicles', icon: Truck, roles: ['Admin', 'Dispatcher', 'Operator'] },
-    { id: 'drivers', name: 'Drivers', icon: Users, roles: ['Admin', 'Dispatcher'] },
-    { id: 'trips', name: 'Dispatch & Trips', icon: Navigation, roles: ['Admin', 'Dispatcher', 'Operator'] },
-    { id: 'maintenance', name: 'Maintenance Log', icon: Wrench, roles: ['Admin', 'Dispatcher', 'Operator'] },
-    { id: 'expenses', name: 'Fuel & Expenses', icon: Coins, roles: ['Admin', 'Dispatcher', 'Operator'] },
-    { id: 'reports', name: 'Reports & ROI', icon: BarChart4, roles: ['Admin', 'Dispatcher'] },
+    { id: 'dashboard', name: 'Dashboard', icon: LayoutDashboard, roles: ['Admin', 'Dispatcher', 'Operator', 'Fleet Manager', 'Driver', 'Safety Officer', 'Financial Analyst'] },
+    { id: 'vehicles', name: 'Vehicles', icon: Truck, roles: ['Admin', 'Dispatcher', 'Operator', 'Fleet Manager', 'Safety Officer'] },
+    { id: 'drivers', name: 'Drivers', icon: Users, roles: ['Admin', 'Dispatcher', 'Fleet Manager', 'Safety Officer'] },
+    { id: 'documents', name: 'Documents', icon: FileText, roles: ['Admin', 'Dispatcher', 'Fleet Manager', 'Safety Officer'] },
+    { id: 'trips', name: 'Dispatch & Trips', icon: Navigation, roles: ['Admin', 'Dispatcher', 'Operator', 'Fleet Manager', 'Driver'] },
+    { id: 'maintenance', name: 'Maintenance Log', icon: Wrench, roles: ['Admin', 'Dispatcher', 'Operator', 'Fleet Manager'] },
+    { id: 'expenses', name: 'Fuel & Expenses', icon: Coins, roles: ['Admin', 'Dispatcher', 'Operator', 'Fleet Manager', 'Financial Analyst'] },
+    { id: 'reports', name: 'Reports & ROI', icon: BarChart4, roles: ['Admin', 'Dispatcher', 'Fleet Manager', 'Financial Analyst'] },
+    { id: 'profile', name: 'Profile', icon: UserCircle, roles: ['Admin', 'Dispatcher', 'Operator', 'Fleet Manager', 'Driver', 'Safety Officer', 'Financial Analyst'] },
+    { id: 'settings', name: 'Settings', icon: Settings, roles: ['Admin', 'Dispatcher', 'Operator', 'Fleet Manager', 'Driver', 'Safety Officer', 'Financial Analyst'] },
   ];
 
   // Filter allowed tabs based on role
@@ -342,10 +406,10 @@ export default function App() {
   const CurrentTabIcon = allowedTabs.find(t => t.id === activeTab)?.icon || LayoutDashboard;
 
   return (
-    <div className="min-h-screen bg-[#05060b] flex flex-col md:flex-row relative text-slate-300">
+    <div className="min-h-screen flex flex-col md:flex-row relative text-slate-300 transition-colors">
       
       {/* Dynamic Sidebar for Desktop */}
-      <aside className="hidden md:flex flex-col w-64 bg-[#080a0f] text-slate-300 border-r border-white/5 shrink-0 h-screen sticky top-0">
+      <aside className="hidden md:flex flex-col w-64 bg-slate-900 text-slate-300 border-r border-slate-800 shrink-0 h-screen sticky top-0">
         {/* Brand Header */}
         <div className="p-6 border-b border-white/5 flex items-center gap-3">
           <div className="p-2 rounded-xl bg-cyan-500 text-black shadow-[0_0_15px_rgba(6,182,212,0.5)]">
@@ -402,7 +466,7 @@ export default function App() {
       </aside>
 
       {/* Mobile Top Header Navigation */}
-      <header className="md:hidden bg-[#080a0f] border-b border-white/5 text-white flex items-center justify-between px-4 py-3 sticky top-0 z-40 shadow">
+      <header className="md:hidden bg-slate-900 border-b border-slate-800 text-slate-900 flex items-center justify-between px-4 py-3 sticky top-0 z-40 shadow">
         <div className="flex items-center gap-2.5">
           <Truck className="w-5 h-5 text-cyan-400" />
           <span className="font-bold text-sm tracking-tight font-display">TransitOps</span>
@@ -420,10 +484,10 @@ export default function App() {
       {mobileMenuOpen && (
         <div className="md:hidden fixed inset-0 z-30 flex">
           <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)} />
-          <div className="relative flex flex-col w-4/5 max-w-xs bg-[#080a0f] border-r border-white/5 text-slate-300 p-6 z-40 h-full animate-slide-right">
-            <div className="flex items-center gap-3 mb-8 border-b border-white/5 pb-4">
-              <Truck className="w-6 h-6 text-cyan-400" />
-              <span className="font-bold text-white text-base font-display">TransitOps</span>
+          <div className="relative flex flex-col w-4/5 max-w-xs bg-slate-900 border-r border-slate-800 text-[var(--text-color)] p-6 z-40 h-full animate-slide-right">
+            <div className="flex items-center gap-3 mb-8 border-b border-slate-800 pb-4">
+              <Truck className="w-6 h-6 text-cyan-500" />
+              <span className="font-bold text-slate-900 text-base font-display">TransitOps</span>
             </div>
 
             <nav className="space-y-2 flex-1">
@@ -467,26 +531,65 @@ export default function App() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,_rgba(6,182,212,0.12),transparent_70%)] pointer-events-none" />
 
         {/* Top Control Bar (Desktop view) */}
-        <header className="bg-white/5 backdrop-blur-md border-b border-white/5 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0 relative z-10">
+        <header className="bg-white border-b border-slate-200 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0 relative z-10 transition-colors">
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 bg-white/5 border border-white/10 text-cyan-400 rounded-lg hidden sm:block">
+            <div className="p-1.5 bg-slate-100 border border-slate-200 text-cyan-600 dark:text-cyan-400 rounded-lg hidden sm:block">
               <CurrentTabIcon className="w-4 h-4" />
             </div>
-            <h2 className="text-sm font-bold text-white font-display capitalize">
+            <h2 className="text-sm font-bold text-slate-900 font-display capitalize">
               {activeTab.replace('-', ' ')}
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-3.5">
+            {/* Global Search */}
+            <div className="relative hidden md:block w-64 z-50">
+              <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Global search..."
+                value={globalSearchTerm}
+                onChange={(e) => setGlobalSearchTerm(e.target.value)}
+                className="w-full bg-[var(--input-bg)] border border-[var(--input-border)] text-[var(--input-text)] placeholder-[var(--text-400)] text-xs rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:ring-1 focus:ring-cyan-500 transition-colors"
+              />
+              {globalSearchTerm.length > 1 && (
+                <div className="absolute top-full mt-2 w-80 -right-4 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl shadow-2xl overflow-hidden text-sm z-50 transition-colors">
+                  <div className="p-2 border-b border-[var(--border-color)] bg-slate-50 dark:bg-black/20 text-xs font-bold text-[var(--text-500)]">Search Results</div>
+                  <div className="max-h-80 overflow-y-auto">
+                    {vehicles.filter(v => v.registrationNumber.toLowerCase().includes(globalSearchTerm.toLowerCase()) || v.name.toLowerCase().includes(globalSearchTerm.toLowerCase())).map(v => (
+                      <button key={v.registrationNumber} onClick={() => { setActiveTab('vehicles'); setGlobalSearchTerm(''); }} className="w-full text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-white/5 border-b border-slate-100 dark:border-white/5 flex flex-col cursor-pointer transition-colors">
+                        <span className="font-semibold text-cyan-600 dark:text-cyan-400">{v.registrationNumber}</span>
+                        <span className="text-xs text-[var(--text-500)]">Vehicle • {v.name}</span>
+                      </button>
+                    ))}
+                    {drivers.filter(d => d.name.toLowerCase().includes(globalSearchTerm.toLowerCase()) || d.licenseNumber.toLowerCase().includes(globalSearchTerm.toLowerCase())).map(d => (
+                      <button key={d.id} onClick={() => { setActiveTab('drivers'); setGlobalSearchTerm(''); }} className="w-full text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-white/5 border-b border-slate-100 dark:border-white/5 flex flex-col cursor-pointer transition-colors">
+                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">{d.name}</span>
+                        <span className="text-xs text-[var(--text-500)]">Driver • {d.licenseNumber}</span>
+                      </button>
+                    ))}
+                    {trips.filter(t => t.id.toLowerCase().includes(globalSearchTerm.toLowerCase()) || t.source.toLowerCase().includes(globalSearchTerm.toLowerCase()) || t.destination.toLowerCase().includes(globalSearchTerm.toLowerCase())).map(t => (
+                      <button key={t.id} onClick={() => { setActiveTab('trips'); setGlobalSearchTerm(''); }} className="w-full text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-white/5 border-b border-slate-100 dark:border-white/5 flex flex-col cursor-pointer transition-colors">
+                        <span className="font-semibold text-amber-600 dark:text-amber-400">{t.id}</span>
+                        <span className="text-xs text-[var(--text-500)]">Trip • {t.source} to {t.destination}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="h-4 w-px bg-slate-300 dark:bg-white/10 hidden sm:block" />
+
             {/* Quick RBAC Role-Switching Control (Excellent review tool) */}
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider hidden lg:inline">
+              <span className="text-[10px] text-[var(--text-400)] font-bold uppercase tracking-wider hidden lg:inline">
                 Test Role Badge:
               </span>
               <select
                 value={currentUser.role}
                 onChange={(e) => handleRoleSwitch(e.target.value as UserRole)}
-                className="bg-white/5 hover:bg-white/10 border border-white/10 text-cyan-400 text-[10px] font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-cyan-500 cursor-pointer transition-colors"
+                className="bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-cyan-600 dark:text-cyan-400 text-[10px] font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-cyan-500 cursor-pointer transition-colors"
                 title="Switch active session role dynamically for review"
               >
                 <option value="Admin">Administrator (Full Access)</option>
@@ -495,24 +598,51 @@ export default function App() {
               </select>
             </div>
 
-            <div className="h-4 w-px bg-white/10 hidden sm:block" />
+            <div className="h-4 w-px bg-slate-300 dark:bg-white/10 hidden sm:block" />
+
+            {/* Theme Toggle */}
+            <div className="flex items-center bg-slate-100 dark:bg-white/5 rounded-lg border border-slate-200 dark:border-white/10 p-0.5 transition-colors">
+              <button 
+                onClick={() => setTheme('light')} 
+                className={`p-1.5 rounded-md transition-colors ${theme === 'light' ? 'bg-white shadow-sm text-cyan-600 dark:bg-cyan-500/20 dark:text-cyan-400' : 'text-[var(--text-400)] hover:text-[var(--text-800)]'}`} 
+                title="Light Theme"
+              >
+                <Sun className="w-3.5 h-3.5" />
+              </button>
+              <button 
+                onClick={() => setTheme('system')} 
+                className={`p-1.5 rounded-md transition-colors ${theme === 'system' ? 'bg-white shadow-sm text-cyan-600 dark:bg-cyan-500/20 dark:text-cyan-400' : 'text-[var(--text-400)] hover:text-[var(--text-800)]'}`} 
+                title="System Theme"
+              >
+                <Monitor className="w-3.5 h-3.5" />
+              </button>
+              <button 
+                onClick={() => setTheme('dark')} 
+                className={`p-1.5 rounded-md transition-colors ${theme === 'dark' ? 'bg-white shadow-sm text-cyan-600 dark:bg-cyan-500/20 dark:text-cyan-400' : 'text-[var(--text-400)] hover:text-[var(--text-800)]'}`} 
+                title="Dark Theme"
+              >
+                <Moon className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="h-4 w-px bg-slate-300 dark:bg-white/10 hidden sm:block" />
 
             {/* Current Active User Info */}
             <div className="flex items-center gap-3">
               <div className="text-right hidden sm:block">
-                <p className="text-xs font-bold text-white">{currentUser.name}</p>
-                <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-cyan-400">
+                <p className="text-xs font-bold text-[var(--text-900)]">{currentUser.name}</p>
+                <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
                   {currentUser.role}
                 </span>
               </div>
-              <div className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 shrink-0">
+              <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center text-[var(--text-500)] shrink-0 transition-colors">
                 <UserIcon className="w-4 h-4" />
               </div>
 
               <button
                 onClick={handleLogout}
                 title="Log Out Session"
-                className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 rounded-lg transition-all cursor-pointer"
+                className="p-1.5 text-[var(--text-400)] hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 border border-transparent hover:border-red-200 dark:hover:border-red-500/20 rounded-lg transition-all cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -595,6 +725,24 @@ export default function App() {
               user={currentUser}
             />
           )}
+
+          {activeTab === 'documents' && (
+            <DocumentsView
+              documents={documents}
+              vehicles={vehicles}
+              onAdd={(d) => saveDocuments([d, ...documents])}
+              onUpdate={(d) => saveDocuments(documents.map(x => x.id === d.id ? d : x))}
+              onDelete={(id) => {
+                if (window.confirm('Are you sure you want to delete this document?')) {
+                  saveDocuments(documents.filter(d => d.id !== id));
+                }
+              }}
+            />
+          )}
+
+          {activeTab === 'profile' && <ProfileView />}
+          
+          {activeTab === 'settings' && <SettingsView />}
         </section>
 
         {/* Footer */}

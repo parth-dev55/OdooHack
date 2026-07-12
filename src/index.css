@@ -12,115 +12,250 @@
   --color-brand-700: #15803d;
 }
 
+:root {
+  --bg-color: #f8fafc;
+  --text-color: #0f172a;
+  --bg-image: none;
+
+  --card-bg: rgba(255, 255, 255, 0.95);
+  --card-border: rgba(0, 0, 0, 0.08);
+  --card-text: #0f172a;
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+
+  --rail-bg: #ffffff;
+  --rail-border: rgba(0, 0, 0, 0.08);
+
+  --sub-bg: rgba(0, 0, 0, 0.03);
+  --sub-border: rgba(0, 0, 0, 0.05);
+
+  --text-900: #0f172a;
+  --text-800: #1e293b;
+  --text-700: #334155;
+  --text-600: #475569;
+  --text-500: #64748b;
+  --text-400: #94a3b8;
+  --text-300: #cbd5e1;
+  --text-200: #e2e8f0;
+
+  --input-bg: rgba(0, 0, 0, 0.02);
+  --input-border: rgba(0, 0, 0, 0.1);
+  --input-text: #0f172a;
+
+  --btn-primary-bg: #06b6d4;
+  --btn-primary-text: #ffffff;
+  --btn-primary-hover: #0891b2;
+  --btn-primary-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+
+  --pill-success-bg: rgba(16, 185, 129, 0.1);
+  --pill-success-text: #059669;
+  --pill-success-border: rgba(16, 185, 129, 0.2);
+
+  --pill-warning-bg: rgba(245, 158, 11, 0.1);
+  --pill-warning-text: #d97706;
+  --pill-warning-border: rgba(245, 158, 11, 0.2);
+
+  --pill-danger-bg: rgba(239, 68, 68, 0.1);
+  --pill-danger-text: #dc2626;
+  --pill-danger-border: rgba(239, 68, 68, 0.2);
+
+  --scrollbar-track: rgba(0, 0, 0, 0.05);
+  --scrollbar-thumb: rgba(0, 0, 0, 0.2);
+  --scrollbar-thumb-hover: rgba(6, 182, 212, 0.6);
+}
+
+.dark {
+  --bg-color: #05060b;
+  --text-color: #cbd5e1;
+  --bg-image: radial-gradient(circle at 50% -20%, rgba(6, 182, 212, 0.12), transparent 70%);
+
+  --card-bg: rgba(8, 10, 15, 0.65);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --card-text: #cbd5e1;
+  --card-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+
+  --rail-bg: #080a0f;
+  --rail-border: rgba(255, 255, 255, 0.05);
+
+  --sub-bg: rgba(255, 255, 255, 0.03);
+  --sub-border: rgba(255, 255, 255, 0.05);
+
+  --text-900: #ffffff;
+  --text-800: #ffffff;
+  --text-700: #ffffff;
+  --text-600: #94a3b8;
+  --text-500: #64748b;
+  --text-400: #94a3b8;
+  --text-300: #cbd5e1;
+  --text-200: #e2e8f0;
+
+  --input-bg: rgba(255, 255, 255, 0.04);
+  --input-border: rgba(255, 255, 255, 0.1);
+  --input-text: #ffffff;
+
+  --btn-primary-bg: #06b6d4;
+  --btn-primary-text: #000000;
+  --btn-primary-hover: #22d3ee;
+  --btn-primary-shadow: 0 0 12px rgba(6, 182, 212, 0.4);
+
+  --pill-success-bg: rgba(16, 185, 129, 0.1);
+  --pill-success-text: #34d399;
+  --pill-success-border: rgba(16, 185, 129, 0.2);
+
+  --pill-warning-bg: rgba(245, 158, 11, 0.1);
+  --pill-warning-text: #fbbf24;
+  --pill-warning-border: rgba(245, 158, 11, 0.2);
+
+  --pill-danger-bg: rgba(239, 68, 68, 0.1);
+  --pill-danger-text: #fca5a5;
+  --pill-danger-border: rgba(239, 68, 68, 0.2);
+
+  --scrollbar-track: rgba(255, 255, 255, 0.02);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.15);
+  --scrollbar-thumb-hover: rgba(6, 182, 212, 0.4);
+}
+
 body {
   font-family: var(--font-sans);
-  background-color: #05060b;
-  color: #cbd5e1;
-  background-image: radial-gradient(circle at 50% -20%, rgba(6, 182, 212, 0.12), transparent 70%);
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  background-image: var(--bg-image);
   background-attachment: fixed;
   overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* Glassmorphism card overlays - replaces standard white cards globally */
 .bg-white {
-  background-color: rgba(8, 10, 15, 0.65) !important;
+  background-color: var(--card-bg) !important;
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-  color: #cbd5e1 !important;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4) !important;
+  border-color: var(--card-border) !important;
+  color: var(--card-text) !important;
+  box-shadow: var(--card-shadow) !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
 }
 
 /* Modals or dropdown menus */
 .shadow-xl, .shadow-2xl {
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8) !important;
+  box-shadow: var(--card-shadow) !important;
 }
 
 /* Border overrides */
 .border-slate-100, .border-slate-200, .border-slate-300 {
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--card-border) !important;
+  transition: border-color 0.3s ease;
 }
 
 /* Sub-card backgrounds or items inside cards */
 .bg-slate-50, .bg-slate-100 {
-  background-color: rgba(255, 255, 255, 0.03) !important;
-  border-color: rgba(255, 255, 255, 0.05) !important;
+  background-color: var(--sub-bg) !important;
+  border-color: var(--sub-border) !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 /* Darker backgrounds for layout rails */
 .bg-slate-900 {
-  background-color: #080a0f !important;
-  border-color: rgba(255, 255, 255, 0.05) !important;
+  background-color: var(--rail-bg) !important;
+  border-color: var(--rail-border) !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .border-slate-800 {
-  border-color: rgba(255, 255, 255, 0.05) !important;
+  border-color: var(--rail-border) !important;
+  transition: border-color 0.3s ease;
 }
 
 /* Custom Text color mappings */
 .text-slate-900, .text-slate-800, .text-slate-700 {
-  color: #ffffff !important;
+  color: var(--text-900) !important;
+  transition: color 0.3s ease;
 }
 
 .text-slate-600 {
-  color: #94a3b8 !important; /* text-slate-400 */
+  color: var(--text-600) !important;
+  transition: color 0.3s ease;
 }
 
 .text-slate-500 {
-  color: #64748b !important;
+  color: var(--text-500) !important;
+  transition: color 0.3s ease;
+}
+
+.text-slate-400 {
+  color: var(--text-400) !important;
+  transition: color 0.3s ease;
+}
+
+.text-slate-300 {
+  color: var(--text-300) !important;
+  transition: color 0.3s ease;
+}
+
+.text-slate-200 {
+  color: var(--text-200) !important;
+  transition: color 0.3s ease;
 }
 
 /* Table row hovering */
 .hover\:bg-slate-50\/50:hover, .hover\:bg-slate-50:hover, .hover\:bg-slate-100:hover {
-  background-color: rgba(255, 255, 255, 0.03) !important;
+  background-color: var(--sub-bg) !important;
 }
 
 /* Buttons & Accents - Re-routing indigo to high-tech cyan */
-.bg-indigo-600 {
-  background-color: #06b6d4 !important;
-  color: #000000 !important;
+.bg-indigo-600, .bg-cyan-500 {
+  background-color: var(--btn-primary-bg) !important;
+  color: var(--btn-primary-text) !important;
   font-weight: 700 !important;
+  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.bg-indigo-600:hover {
-  background-color: #22d3ee !important;
-  box-shadow: 0 0 12px rgba(6, 182, 212, 0.4) !important;
+.bg-indigo-600:hover, .bg-cyan-500:hover {
+  background-color: var(--btn-primary-hover) !important;
+  box-shadow: var(--btn-primary-shadow) !important;
 }
 
-.text-indigo-600, .text-indigo-400 {
-  color: #22d3ee !important;
+.text-indigo-600, .text-indigo-400, .text-cyan-400 {
+  color: var(--btn-primary-bg) !important;
+  transition: color 0.3s ease;
 }
 
-.bg-indigo-50 {
+.bg-indigo-50, .bg-cyan-500\/10 {
   background-color: rgba(6, 182, 212, 0.1) !important;
-  border-color: rgba(6, 182, 212, 0.2) !important;
-  color: #22d3ee !important;
+  border: 1px solid rgba(6, 182, 212, 0.2) !important;
+  color: var(--btn-primary-bg) !important;
 }
 
 /* Status pills overrides to match the vibrant glass theme */
-.bg-emerald-50, .bg-brand-50 {
-  background-color: rgba(16, 185, 129, 0.1) !important;
-  color: #34d399 !important;
-  border: 1px solid rgba(16, 185, 129, 0.2) !important;
+.bg-emerald-50, .bg-brand-50, .bg-emerald-500\/10 {
+  background-color: var(--pill-success-bg) !important;
+  color: var(--pill-success-text) !important;
+  border: 1px solid var(--pill-success-border) !important;
+  transition: all 0.3s ease;
 }
+.text-emerald-400 { color: var(--pill-success-text) !important; }
 
-.bg-amber-50, .bg-orange-50 {
-  background-color: rgba(245, 158, 11, 0.1) !important;
-  color: #fbbf24 !important;
-  border: 1px solid rgba(245, 158, 11, 0.2) !important;
+.bg-amber-50, .bg-orange-50, .bg-orange-500\/10, .bg-amber-500\/10 {
+  background-color: var(--pill-warning-bg) !important;
+  color: var(--pill-warning-text) !important;
+  border: 1px solid var(--pill-warning-border) !important;
+  transition: all 0.3s ease;
 }
+.text-orange-400, .text-amber-400 { color: var(--pill-warning-text) !important; }
 
-.bg-red-50 {
-  background-color: rgba(239, 68, 68, 0.1) !important;
-  color: #fca5a5 !important;
-  border: 1px solid rgba(239, 68, 68, 0.2) !important;
+.bg-red-50, .bg-red-500\/10 {
+  background-color: var(--pill-danger-bg) !important;
+  color: var(--pill-danger-text) !important;
+  border: 1px solid var(--pill-danger-border) !important;
+  transition: all 0.3s ease;
 }
+.text-red-400 { color: var(--pill-danger-text) !important; }
 
 /* Global input fields & select dropdowns */
 input, select, textarea {
-  background-color: rgba(255, 255, 255, 0.04) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  color: #ffffff !important;
+  background-color: var(--input-bg) !important;
+  border: 1px solid var(--input-border) !important;
+  color: var(--input-text) !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
 }
 
 input:focus, select:focus, textarea:focus {
@@ -130,8 +265,8 @@ input:focus, select:focus, textarea:focus {
 }
 
 select option {
-  background-color: #080a0f !important;
-  color: #ffffff !important;
+  background-color: var(--card-bg) !important;
+  color: var(--card-text) !important;
 }
 
 /* Custom scrollbars to keep design ultra-clean */
@@ -141,15 +276,16 @@ select option {
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--scrollbar-thumb);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(6, 182, 212, 0.4);
+  background: var(--scrollbar-thumb-hover);
 }
+
 

@@ -12,7 +12,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { Vehicle, Trip, MaintenanceLog, ExpenseLog, User } from '../types';
-import { formatCurrency, getVehicleCosts, getVehicleROI, getFuelEfficiency, exportToCSV } from '../utils';
+import { formatCurrency, getVehicleCosts, getVehicleROI, getFuelEfficiency, exportToCSV, exportToPDF } from '../utils';
 
 interface ReportsViewProps {
   vehicles: Vehicle[];
@@ -94,6 +94,24 @@ export default function ReportsView({
     exportToCSV(formattedRows, `TransitOps_Fleet_Report_${new Date().toISOString().split('T')[0]}.csv`);
   };
 
+  // PDF Exporter Action
+  const handleExportPDF = () => {
+    const formattedRows = reportData.map((r) => ({
+      'Reg ID': r.registrationNumber,
+      'Vehicle': r.name,
+      'Type': r.type,
+      'Status': r.status,
+      'Cost': `$${r.acquisitionCost}`,
+      'Distance': `${r.completedDistance} km`,
+      'Efficiency': r.fuelEfficiency ? `${r.fuelEfficiency.toFixed(2)} km/L` : 'N/A',
+      'Revenue': `$${r.revenue}`,
+      'Op Cost': `$${r.operationalCost}`,
+      'ROI': `${r.roiPercentage.toFixed(2)}%`,
+    }));
+
+    exportToPDF(formattedRows, `TransitOps_Fleet_Report_${new Date().toISOString().split('T')[0]}.pdf`, 'Fleet Performance Analytics Report');
+  };
+
   return (
     <div className="space-y-6 animate-fade-in">
       
@@ -109,13 +127,22 @@ export default function ReportsView({
           </div>
         </div>
 
-        <button
-          onClick={handleExportCSV}
-          className="flex items-center justify-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm hover:shadow transition-all cursor-pointer"
-        >
-          <Download className="w-4 h-4" />
-          <span>Export Fleet Metrics (CSV)</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={handleExportCSV}
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all cursor-pointer"
+          >
+            <Download className="w-4 h-4" />
+            <span>CSV</span>
+          </button>
+          <button
+            onClick={handleExportPDF}
+            className="flex items-center justify-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm hover:shadow transition-all cursor-pointer"
+          >
+            <FileText className="w-4 h-4" />
+            <span>Export PDF Report</span>
+          </button>
+        </div>
       </div>
 
       {/* Global Highlights bento grid */}
