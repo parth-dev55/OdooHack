@@ -1,20 +1,15 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+TransitOps – Smart Transport Operations Platform
 
-# Run and deploy your AI Studio app
+TransitOps is a modern transport management platform developed for the Odoo Hackathon to streamline fleet operations through a centralized and user-friendly dashboard.
 
-This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/4947647b-8558-40ef-aa08-071302b88519
-
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+✨ Key Features
+🔐 Secure Authentication & Role-Based Access Control (RBAC)
+🚛 Vehicle Registry & Fleet Management
+👨‍✈️ Driver Management & License Tracking
+🗺️ Trip Scheduling and Assignment
+🔧 Maintenance Tracking & Service Management
+⛽ Fuel & Expense Management
+📊 Interactive Dashboard with Operational Insights
+👤 User Profile & Account Management
+📱 Responsive UI with Light/Dark Mode
+⚡ Built with a scalable and modular architecture
