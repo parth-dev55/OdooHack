@@ -33,6 +33,8 @@ export default function DriversView({
 }: DriversViewProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('All');
+  const [sortBy, setSortBy] = useState<string>('Name');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
   // Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -145,6 +147,20 @@ export default function DriversView({
       d.licenseNumber.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'All' || d.status === statusFilter;
     return matchesSearch && matchesStatus;
+  }).sort((a, b) => {
+    let valA: any = a.name;
+    let valB: any = b.name;
+    
+    if (sortBy === 'Safety Score') {
+      valA = a.safetyScore; valB = b.safetyScore;
+    } else if (sortBy === 'License Expiry') {
+      valA = new Date(a.licenseExpiryDate).getTime();
+      valB = new Date(b.licenseExpiryDate).getTime();
+    }
+
+    if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
+    if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
+    return 0;
   });
 
   return (
@@ -168,8 +184,8 @@ export default function DriversView({
       </div>
 
       {/* Filter panel */}
-      <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="relative">
+      <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div className="relative md:col-span-2">
           <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
             <Search className="w-4 h-4" />
           </span>
@@ -193,6 +209,25 @@ export default function DriversView({
           <option value="Off Duty">Off Duty</option>
           <option value="Suspended">Suspended</option>
         </select>
+
+        {/* Sort */}
+        <div className="flex gap-2">
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 outline-none"
+          >
+            <option value="Name">Sort by Name</option>
+            <option value="Safety Score">Sort by Score</option>
+            <option value="License Expiry">Sort by Expiry</option>
+          </select>
+          <button
+            onClick={() => setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')}
+            className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 outline-none hover:bg-slate-100 transition-colors"
+          >
+            {sortOrder === 'asc' ? '↑' : '↓'}
+          </button>
+        </div>
       </div>
 
       {/* Cards Grid */}

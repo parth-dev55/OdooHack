@@ -1,4 +1,4 @@
-import { Vehicle, Driver, Trip, MaintenanceLog, ExpenseLog } from './types';
+import { Vehicle, Driver, Trip, MaintenanceLog, ExpenseLog, VehicleDocument } from './types';
 
 export const INITIAL_VEHICLES: Vehicle[] = [
   {
@@ -187,6 +187,42 @@ export const INITIAL_MAINTENANCE: MaintenanceLog[] = [
     cost: 4500,
     completed: true,
     loggedBy: 'Sarah Connor'
+  }
+];
+
+export const INITIAL_DOCUMENTS: VehicleDocument[] = [
+  {
+    id: 'DOC-101',
+    vehicleId: 'TX-789-ABC',
+    documentType: 'Registration',
+    documentName: 'TX_Reg_2026.pdf',
+    fileUrl: '#',
+    expiryDate: '2027-01-15',
+    uploadedBy: 'Admin',
+    createdAt: '2026-01-10T10:00:00Z',
+    status: 'Valid'
+  },
+  {
+    id: 'DOC-102',
+    vehicleId: 'TX-789-ABC',
+    documentType: 'Insurance',
+    documentName: 'TX_Ins_AllState.pdf',
+    fileUrl: '#',
+    expiryDate: '2026-08-01',
+    uploadedBy: 'Admin',
+    createdAt: '2025-08-01T10:00:00Z',
+    status: 'Expiring Soon'
+  },
+  {
+    id: 'DOC-103',
+    vehicleId: 'CA-456-XYZ',
+    documentType: 'Permit',
+    documentName: 'CA_Interstate_Permit.pdf',
+    fileUrl: '#',
+    expiryDate: '2026-05-10',
+    uploadedBy: 'Admin',
+    createdAt: '2025-05-10T10:00:00Z',
+    status: 'Expired'
   }
 ];
 

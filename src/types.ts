@@ -1,4 +1,4 @@
-export type UserRole = 'Admin' | 'Dispatcher' | 'Operator';
+export type UserRole = 'Fleet Manager' | 'Driver' | 'Safety Officer' | 'Financial Analyst' | 'Admin' | 'Dispatcher' | 'Operator';
 
 export interface User {
   email: string;
@@ -32,6 +32,20 @@ export interface Driver {
   contactNumber: string;
   safetyScore: number; // 0 to 100
   status: DriverStatus;
+}
+
+export type DocumentStatus = 'Valid' | 'Expiring Soon' | 'Expired';
+
+export interface VehicleDocument {
+  id: string;
+  vehicleId: string;
+  documentType: 'Registration' | 'Insurance' | 'Pollution' | 'Fitness' | 'Road Tax' | 'Permit';
+  documentName: string;
+  fileUrl: string;
+  expiryDate: string;
+  uploadedBy: string;
+  createdAt: string;
+  status: DocumentStatus;
 }
 
 export type TripStatus = 'Draft' | 'Dispatched' | 'Completed' | 'Cancelled';

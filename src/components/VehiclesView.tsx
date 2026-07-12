@@ -45,6 +45,8 @@ export default function VehiclesView({
   const [statusFilter, setStatusFilter] = useState<string>('All');
   const [typeFilter, setTypeFilter] = useState<string>('All');
   const [regionFilter, setRegionFilter] = useState<string>('All');
+  const [sortBy, setSortBy] = useState<string>('Registration');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
   // Modal States
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -152,6 +154,22 @@ export default function VehiclesView({
     const matchesType = typeFilter === 'All' || v.type === typeFilter;
     const matchesRegion = regionFilter === 'All' || v.region === regionFilter;
     return matchesSearch && matchesStatus && matchesType && matchesRegion;
+  }).sort((a, b) => {
+    let valA: any = a.registrationNumber;
+    let valB: any = b.registrationNumber;
+    
+    if (sortBy === 'Odometer') {
+      valA = a.odometer; valB = b.odometer;
+    } else if (sortBy === 'Acquisition Cost') {
+      valA = a.acquisitionCost; valB = b.acquisitionCost;
+    } else if (sortBy === 'ROI') {
+      valA = getVehicleROI(a, trips, maintenanceLogs, expenseLogs).roi;
+      valB = getVehicleROI(b, trips, maintenanceLogs, expenseLogs).roi;
+    }
+
+    if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
+    if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
+    return 0;
   });
 
   return (
@@ -175,7 +193,7 @@ export default function VehiclesView({
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm grid grid-cols-1 md:grid-cols-5 gap-3">
         {/* Search */}
         <div className="relative">
           <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
@@ -229,6 +247,26 @@ export default function VehiclesView({
             </option>
           ))}
         </select>
+
+        {/* Sort */}
+        <div className="flex gap-2">
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 outline-none"
+          >
+            <option value="Registration">Sort by Registration</option>
+            <option value="Odometer">Sort by Odometer</option>
+            <option value="Acquisition Cost">Sort by Cost</option>
+            <option value="ROI">Sort by ROI</option>
+          </select>
+          <button
+            onClick={() => setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')}
+            className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 outline-none hover:bg-slate-100 transition-colors"
+          >
+            {sortOrder === 'asc' ? '↑' : '↓'}
+          </button>
+        </div>
       </div>
 
       {/* Grid of Vehicles */}

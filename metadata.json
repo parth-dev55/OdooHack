@@ -1,6 +1,8 @@
 {
-  "name": "TransitOps",
+  "name": "Remix: Remix: Remix: Remix: TransitOps",
   "description": "Centralized platform for managing the complete lifecycle of transport operations, including vehicles, drivers, dispatch, maintenance, fuel logs, and analytics.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

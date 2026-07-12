@@ -1,4 +1,6 @@
 import { Vehicle, Driver, Trip, MaintenanceLog, ExpenseLog } from './types';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 // Helper to format currency
 export function formatCurrency(value: number): string {
@@ -136,4 +138,51 @@ export function exportToCSV(data: any[], filename: string) {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+}
+
+// Convert an array of objects to a PDF Report
+export function exportToPDF(data: any[], filename: string, title: string = 'Report') {
+  if (data.length === 0) return;
+  
+  const doc = new jsPDF();
+  
+  // Header / Branding
+  doc.setFontSize(20);
+  doc.setTextColor(6, 182, 212); // Cyan brand color
+  doc.text('TransitOps', 14, 22);
+  
+  doc.setFontSize(14);
+  doc.setTextColor(30, 41, 59); // Slate-800
+  doc.text(title, 14, 32);
+  
+  doc.setFontSize(10);
+  doc.setTextColor(100, 116, 139);
+  doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 40);
+
+  const headers = Object.keys(data[0]);
+  const rows = data.map(item => Object.values(item).map(val => String(val)));
+
+  autoTable(doc, {
+    startY: 45,
+    head: [headers],
+    body: rows,
+    theme: 'grid',
+    styles: { fontSize: 8, cellPadding: 3 },
+    headStyles: { fillColor: [15, 23, 42], textColor: 255 },
+    alternateRowStyles: { fillColor: [248, 250, 252] },
+  });
+
+  const pageCount = (doc as any).internal.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    doc.setFontSize(8);
+    doc.text(
+      `Page ${i} of ${pageCount}`,
+      doc.internal.pageSize.width / 2,
+      doc.internal.pageSize.height - 10,
+      { align: 'center' }
+    );
+  }
+
+  doc.save(filename);
 }
