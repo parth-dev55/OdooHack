@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { fleet, dispatcher, safety, finance } from '../controllers/roleController.js';
+import { authenticate, allowRoles } from '../middleware/auth.js';
+const router = Router();
+router.use(authenticate);
+router.get('/fleet', allowRoles('Fleet Manager'), fleet);
+router.get('/dispatcher', allowRoles('Dispatcher'), dispatcher);
+router.get('/safety', allowRoles('Safety Officer'), safety);
+router.get('/finance', allowRoles('Financial Analyst'), finance);
+export default router;
